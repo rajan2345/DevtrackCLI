@@ -1,18 +1,26 @@
 #include <iostream>
-using namespace std;
+#include "fetcher.h"
+#include "parser.h"
+#include "formatter.h"
 
 int main(int argc, char* argv[]) {
-    // argc = argument count 
-    // argv = argument values 
-    if(argc < 2) {
-        cout<<"Usage: ./DevtrackCLI <Username>"<<endl;
+    if (argc < 2) {
+        std::cout << "Usage: ./DevtrackCLI <username>" << std::endl;
+        return 1;
     }
 
-    string Username = argv[1];
-    cout<<"Fetching activity for user: "<<Username<<endl;
-    string data = fetchUserActivity(Username);
+    std::string username = argv[1];
 
-    cout<<"\nRaw API Response:\n";
-    cout<<data<<endl;
+    std::string data = fetchUserActivity(username);
+
+    auto events = parseEvents(data);
+    auto formatted = formatEvents(events);
+
+    std::cout << "\nUser Activity:\n";
+
+    for (auto& line : formatted) {
+        std::cout << "- " << line << std::endl;
+    }
+
     return 0;
 }
